@@ -146,6 +146,11 @@ class ComponentsIndexPage extends StatelessWidget {
         description: 'Different text input field styles.',
         path: '/text-field-variants',
       ),
+      _ComponentCard(
+        name: 'TodoList Example',
+        description: 'Full example with Drift database, Clean Architecture, and DI.',
+        path: '/todo',
+      ),
     ];
 
     return Wrap(

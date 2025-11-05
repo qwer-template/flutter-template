@@ -21,6 +21,7 @@ import 'package:qwer_template/presentation/page/components/surface_divider_page.
 import 'package:qwer_template/presentation/page/components/tabs_page.dart';
 import 'package:qwer_template/presentation/page/components/text_page.dart';
 import 'package:qwer_template/presentation/page/components/top_bar_page.dart';
+import 'package:qwer_template/presentation/page/todo_list_example.dart';
 import 'package:qwer_template/presentation/theme/theme.dart';
 
 /// 应用路由配置
@@ -191,6 +192,14 @@ final GoRouter appRouter = GoRouter(
       builder: (BuildContext context, GoRouterState state) {
         return const AppThemeData(
           child: TextPage(),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/todo',
+      builder: (BuildContext context, GoRouterState state) {
+        return const AppThemeData(
+          child: TodoListPage(),
         );
       },
     ),

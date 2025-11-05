@@ -1,7 +1,16 @@
 import 'package:flutter/widgets.dart';
-import 'router.dart';
+import 'routes/router.dart';
+import 'package:flutter/material.dart';
 
-void main() {
+import 'di/injection.dart';
+
+void main() async {
+  // 确保 Flutter 绑定已初始化
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 初始化依赖注入
+  await configureDependencies();
+
   runApp(const MyApp());
 }
 

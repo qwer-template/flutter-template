@@ -1,16 +1,109 @@
-# qwer_template
+我的最终推荐：
 
-A new Flutter project.
+  项目架构：
 
-## Getting Started
+  ┌─────────────────────────────────────────┐
+  │           Presentation Layer            │
+  │  (Widget + ChangeNotifier/Notifier)     │
+  │         ↓ Provider 管理状态              │
+  └─────────────────────────────────────────┘
+                    ↓
+  ┌─────────────────────────────────────────┐
+  │           Domain Layer                  │
+  │         (UseCase + Repository)          │
+  │         ↓ get_it 注入依赖               │
+  └─────────────────────────────────────────┘
+                    ↓
+  ┌─────────────────────────────────────────┐
+  │            Data Layer                   │
+  │  (Repository Impl + DataSource + API)   │
+  │         ↓ get_it 注入依赖               │
+  └─────────────────────────────────────────┘
 
-This project is a starting point for a Flutter application.
+  分工明确：
 
-A few resources to get you started if this is your first Flutter project:
+  1. get_it (injectable) - 管理所有业务层的依赖
+    - Repository
+    - UseCase
+    - DataSource
+    - Service
+  2. Provider (ChangeNotifier) - 管理 UI 状态
+    - 页面状态
+    - 响应式更新
+    - Widget 间通信
+  3. 直接使用 getIt - 简单场景
+    - 不需要状态管理的页面
+    - 工具类、Service
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+  ---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+
+  根据你的项目（从 Android/Kotlin 迁移到 Flutter），我推荐这样做：
+
+  方案 1：简单页面 - 直接使用 UseCase（无状态管理）
+
+  class AgreementPage extends StatefulWidget {
+    @override
+    State<AgreementPage> createState() => _AgreementPageState();
+  }
+
+  class _AgreementPageState extends State<AgreementPage> {
+    late final GetAgreementUseCase _getAgreementUseCase;
+
+    @override
+    void initState() {
+      super.initState();
+      _getAgreementUseCase = getIt<GetAgreementUseCase>();
+    }
+
+    @override
+    Widget build(BuildContext context) {
+      return FutureBuilder(
+        future: _getAgreementUseCase.call('privacy_policy'),
+        builder: (context, snapshot) {
+          // UI
+        },
+      );
+    }
+  }
+
+  方案 2：复杂页面 - 使用 ChangeNotifier（需要状态管理）
+
+  // 1. 创建 Notifier（不是 ViewModel）
+  @injectable
+  class AgreementNotifier extends ChangeNotifier {
+    final GetAgreementUseCase _getAgreementUseCase;
+
+    AgreementNotifier(this._getAgreementUseCase);
+
+    AgreementDetail? _agreement;
+    AgreementDetail? get agreement => _agreement;
+
+    bool _isLoading = false;
+    bool get isLoading => _isLoading;
+
+    Future<void> loadAgreement(String code) async {
+      _isLoading = true;
+      notifyListeners();
+
+      _agreement = await _getAgreementUseCase.call(code);
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // 2. 在 Widget 中使用
+  class AgreementPage extends StatelessWidget {
+    @override
+    Widget build(BuildContext context) {
+      return ChangeNotifierProvider(
+        create: (_) => getIt<AgreementNotifier>()..loadAgreement('privacy_policy'),
+        child: Consumer<AgreementNotifier>(
+          builder: (context, notifier, child) {
+            if (notifier.isLoading) return CircularProgressIndicator();
+            return Text(notifier.agreement?.title ?? '');
+          },
+        ),
+      );
+    }
+  }
