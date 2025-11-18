@@ -24,184 +24,43 @@ import 'package:qwer_template/presentation/page/components/top_bar_page.dart';
 import 'package:qwer_template/presentation/page/todo_list_example.dart';
 import 'package:qwer_template/presentation/theme/theme.dart';
 
-/// 应用路由配置
+/// Helper function to create a themed route
+GoRoute _themedRoute({
+  required String path,
+  required Widget child,
+}) {
+  return GoRoute(
+    path: path,
+    builder: (BuildContext context, GoRouterState state) {
+      return AppThemeData(child: child);
+    },
+  );
+}
+
+/// Application router configuration
 final GoRouter appRouter = GoRouter(
   routes: <RouteBase>[
-    GoRoute(
-      path: '/',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: ComponentsIndexPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/all',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: AllComponentsPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/button',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: ButtonPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/form-controls',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: FormControlsPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/input',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: InputPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/slider',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: SliderPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/chips',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: ChipsPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/tabs',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: TabsPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/dialog-toast',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: DialogToastPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/surface-divider',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: SurfaceDividerPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/skeleton',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: SkeletonPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/card',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: CardPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/progress',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: ProgressPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/top-bar',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: TopBarPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/dropdown',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: DropdownPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/navigation-bar',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: NavigationBarPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/modal-bottom-sheet',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: ModalBottomSheetPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/pull-to-refresh',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: PullToRefreshPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/snackbar',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: SnackbarPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/text-field-variants',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: TextFieldVariantsPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/text',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: TextPage(),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/todo',
-      builder: (BuildContext context, GoRouterState state) {
-        return const AppThemeData(
-          child: TodoListPage(),
-        );
-      },
-    ),
+    _themedRoute(path: '/', child: const ComponentsIndexPage()),
+    _themedRoute(path: '/all', child: const AllComponentsPage()),
+    _themedRoute(path: '/button', child: const ButtonPage()),
+    _themedRoute(path: '/form-controls', child: const FormControlsPage()),
+    _themedRoute(path: '/input', child: const InputPage()),
+    _themedRoute(path: '/slider', child: const SliderPage()),
+    _themedRoute(path: '/chips', child: const ChipsPage()),
+    _themedRoute(path: '/tabs', child: const TabsPage()),
+    _themedRoute(path: '/dialog-toast', child: const DialogToastPage()),
+    _themedRoute(path: '/surface-divider', child: const SurfaceDividerPage()),
+    _themedRoute(path: '/skeleton', child: const SkeletonPage()),
+    _themedRoute(path: '/card', child: const CardPage()),
+    _themedRoute(path: '/progress', child: const ProgressPage()),
+    _themedRoute(path: '/top-bar', child: const TopBarPage()),
+    _themedRoute(path: '/dropdown', child: const DropdownPage()),
+    _themedRoute(path: '/navigation-bar', child: const NavigationBarPage()),
+    _themedRoute(path: '/modal-bottom-sheet', child: const ModalBottomSheetPage()),
+    _themedRoute(path: '/pull-to-refresh', child: const PullToRefreshPage()),
+    _themedRoute(path: '/snackbar', child: const SnackbarPage()),
+    _themedRoute(path: '/text-field-variants', child: const TextFieldVariantsPage()),
+    _themedRoute(path: '/text', child: const TextPage()),
+    _themedRoute(path: '/todo', child: const TodoListPage()),
   ],
 );

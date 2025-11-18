@@ -8,14 +8,18 @@ import '../data/source/local/database/app_database.dart';
 @module
 abstract class AppModule {
   /// Application ID
+  /// TODO: Load from environment configuration (.env file)
+  /// Example: Use flutter_dotenv or similar package to load from .env
   @Named('applicationId')
   @lazySingleton
-  String get applicationId => 'your-app-id'; // TODO: 从配置文件读取
+  String get applicationId => 'your-app-id';
 
-  /// Base URL
+  /// Base URL for API endpoints
+  /// TODO: Load from environment configuration (.env file)
+  /// Example: Different URLs for dev, staging, and production
   @Named('baseUrl')
   @lazySingleton
-  String get baseUrl => 'https://your-api-domain.com'; // TODO: 从配置文件读取
+  String get baseUrl => 'https://your-api-domain.com';
 
   /// Dio instance
   @lazySingleton

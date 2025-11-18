@@ -1,109 +1,233 @@
-我的最终推荐：
+# Flutter Template
 
-  项目架构：
+A production-ready Flutter template with clean architecture, dependency injection, and comprehensive UI components.
 
-  ┌─────────────────────────────────────────┐
-  │           Presentation Layer            │
-  │  (Widget + ChangeNotifier/Notifier)     │
-  │         ↓ Provider 管理状态              │
-  └─────────────────────────────────────────┘
+## Features
+
+- **Clean Architecture**: Separation of concerns with Domain, Data, and Presentation layers
+- **Dependency Injection**: Using `get_it` and `injectable` for managing dependencies
+- **State Management**: Combines Provider for UI state with get_it for business logic
+- **Routing**: Declarative routing with `go_router`
+- **Database**: Local data persistence with `Drift`
+- **Network**: Type-safe API calls with `Retrofit` and `Dio`
+- **UI Components**: Comprehensive library of reusable custom widgets
+- **Code Generation**: Automated code generation for serialization, DI, and API clients
+
+## Project Structure
+
+```
+lib/
+├── di/                         # Dependency Injection
+│   ├── injection.dart         # DI configuration
+│   ├── injection.config.dart  # Generated DI code
+│   └── app_module.dart        # Module definitions
+├── domain/                     # Domain Layer (Business Logic)
+│   ├── model/                 # Domain models
+│   ├── repository/            # Repository interfaces
+│   └── usecase/               # Use cases
+├── data/                       # Data Layer
+│   ├── infrastructure/
+│   │   ├── mapper/           # Data <-> Domain mappers
+│   │   └── repository/       # Repository implementations
+│   └── source/
+│       ├── local/            # Local data sources (DB, Preferences)
+│       └── remote/           # Remote data sources (API)
+├── presentation/               # Presentation Layer
+│   ├── page/                 # App pages/screens
+│   ├── state/                # State notifiers
+│   ├── theme/                # Theme configuration
+│   └── ui/
+│       └── widgets/          # Reusable UI components
+└── routes/                    # Routing configuration
+```
+
+## Architecture
+
+```
+┌─────────────────────────────────────────┐
+│           Presentation Layer            │
+│  (Widget + ChangeNotifier/Notifier)     │
+│         ↓ Provider manages state        │
+└─────────────────────────────────────────┘
                     ↓
-  ┌─────────────────────────────────────────┐
-  │           Domain Layer                  │
-  │         (UseCase + Repository)          │
-  │         ↓ get_it 注入依赖               │
-  └─────────────────────────────────────────┘
+┌─────────────────────────────────────────┐
+│           Domain Layer                  │
+│         (UseCase + Repository)          │
+│         ↓ get_it dependency injection   │
+└─────────────────────────────────────────┘
                     ↓
-  ┌─────────────────────────────────────────┐
-  │            Data Layer                   │
-  │  (Repository Impl + DataSource + API)   │
-  │         ↓ get_it 注入依赖               │
-  └─────────────────────────────────────────┘
+┌─────────────────────────────────────────┐
+│            Data Layer                   │
+│  (Repository Impl + DataSource + API)   │
+│         ↓ get_it dependency injection   │
+└─────────────────────────────────────────┘
+```
 
-  分工明确：
+### Responsibilities
 
-  1. get_it (injectable) - 管理所有业务层的依赖
-    - Repository
-    - UseCase
-    - DataSource
-    - Service
-  2. Provider (ChangeNotifier) - 管理 UI 状态
-    - 页面状态
-    - 响应式更新
-    - Widget 间通信
-  3. 直接使用 getIt - 简单场景
-    - 不需要状态管理的页面
-    - 工具类、Service
+1. **get_it (injectable)** - Manages all business layer dependencies
+   - Repository
+   - UseCase
+   - DataSource
+   - Services
 
-  ---
+2. **Provider (ChangeNotifier)** - Manages UI state
+   - Page state
+   - Reactive updates
+   - Widget communication
 
+3. **Direct getIt usage** - Simple scenarios
+   - Stateless pages
+   - Utilities and services
 
-  根据你的项目（从 Android/Kotlin 迁移到 Flutter），我推荐这样做：
+## Getting Started
 
-  方案 1：简单页面 - 直接使用 UseCase（无状态管理）
+### Prerequisites
 
-  class AgreementPage extends StatefulWidget {
-    @override
-    State<AgreementPage> createState() => _AgreementPageState();
+- Flutter SDK (>= 3.9.0)
+- Dart SDK (>= 3.9.0)
+
+### Installation
+
+1. Clone the repository
+```bash
+git clone <repository-url>
+cd flutter-template
+```
+
+2. Install dependencies
+```bash
+flutter pub get
+```
+
+3. Generate code
+```bash
+flutter pub run build_runner build --delete-conflicting-outputs
+```
+
+4. Configure environment
+   - Update `lib/di/app_module.dart` with your API base URL and app ID
+   - Or create environment-specific configuration files
+
+5. Run the app
+```bash
+flutter run
+```
+
+## Usage Examples
+
+### Simple Page - Direct UseCase (No State Management)
+
+```dart
+class AgreementPage extends StatefulWidget {
+  @override
+  State<AgreementPage> createState() => _AgreementPageState();
+}
+
+class _AgreementPageState extends State<AgreementPage> {
+  late final GetAgreementUseCase _getAgreementUseCase;
+
+  @override
+  void initState() {
+    super.initState();
+    _getAgreementUseCase = getIt<GetAgreementUseCase>();
   }
 
-  class _AgreementPageState extends State<AgreementPage> {
-    late final GetAgreementUseCase _getAgreementUseCase;
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _getAgreementUseCase.call('privacy_policy'),
+      builder: (context, snapshot) {
+        // UI implementation
+      },
+    );
+  }
+}
+```
 
-    @override
-    void initState() {
-      super.initState();
-      _getAgreementUseCase = getIt<GetAgreementUseCase>();
-    }
+### Complex Page - With ChangeNotifier (State Management)
 
-    @override
-    Widget build(BuildContext context) {
-      return FutureBuilder(
-        future: _getAgreementUseCase.call('privacy_policy'),
-        builder: (context, snapshot) {
-          // UI
+```dart
+// 1. Create Notifier
+@injectable
+class AgreementNotifier extends ChangeNotifier {
+  final GetAgreementUseCase _getAgreementUseCase;
+
+  AgreementNotifier(this._getAgreementUseCase);
+
+  AgreementDetail? _agreement;
+  AgreementDetail? get agreement => _agreement;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  Future<void> loadAgreement(String code) async {
+    _isLoading = true;
+    notifyListeners();
+
+    _agreement = await _getAgreementUseCase.call(code);
+    _isLoading = false;
+    notifyListeners();
+  }
+}
+
+// 2. Use in Widget
+class AgreementPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => getIt<AgreementNotifier>()..loadAgreement('privacy_policy'),
+      child: Consumer<AgreementNotifier>(
+        builder: (context, notifier, child) {
+          if (notifier.isLoading) return CircularProgressIndicator();
+          return Text(notifier.agreement?.title ?? '');
         },
-      );
-    }
+      ),
+    );
   }
+}
+```
 
-  方案 2：复杂页面 - 使用 ChangeNotifier（需要状态管理）
+## Development
 
-  // 1. 创建 Notifier（不是 ViewModel）
-  @injectable
-  class AgreementNotifier extends ChangeNotifier {
-    final GetAgreementUseCase _getAgreementUseCase;
+### Code Generation
 
-    AgreementNotifier(this._getAgreementUseCase);
+Run code generation after modifying:
+- API service definitions
+- JSON serializable models
+- Injectable dependencies
+- Database tables
 
-    AgreementDetail? _agreement;
-    AgreementDetail? get agreement => _agreement;
+```bash
+flutter pub run build_runner build --delete-conflicting-outputs
+```
 
-    bool _isLoading = false;
-    bool get isLoading => _isLoading;
+Watch mode for continuous generation:
+```bash
+flutter pub run build_runner watch --delete-conflicting-outputs
+```
 
-    Future<void> loadAgreement(String code) async {
-      _isLoading = true;
-      notifyListeners();
+### Adding New Features
 
-      _agreement = await _getAgreementUseCase.call(code);
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
+1. **Define domain model** in `lib/domain/model/`
+2. **Create repository interface** in `lib/domain/repository/`
+3. **Implement use case** in `lib/domain/usecase/`
+4. **Implement repository** in `lib/data/infrastructure/repository/`
+5. **Create data sources** in `lib/data/source/`
+6. **Build UI** in `lib/presentation/page/`
 
-  // 2. 在 Widget 中使用
-  class AgreementPage extends StatelessWidget {
-    @override
-    Widget build(BuildContext context) {
-      return ChangeNotifierProvider(
-        create: (_) => getIt<AgreementNotifier>()..loadAgreement('privacy_policy'),
-        child: Consumer<AgreementNotifier>(
-          builder: (context, notifier, child) {
-            if (notifier.isLoading) return CircularProgressIndicator();
-            return Text(notifier.agreement?.title ?? '');
-          },
-        ),
-      );
-    }
-  }
+## UI Components
+
+The template includes a comprehensive set of custom widgets:
+- Buttons (Primary, Secondary, Outlined, Text, Destructive)
+- Form Controls (TextField, Checkbox, Radio, Switch, Slider)
+- Navigation (TopBar, NavigationBar, Tabs)
+- Feedback (Dialog, Toast, Snackbar, Progress, Skeleton)
+- Layout (Card, Surface, Divider)
+- And more...
+
+Visit `/` route to see the components showcase.
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
